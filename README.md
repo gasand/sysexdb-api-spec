@@ -77,10 +77,17 @@ website requires a login.
 server code and copied here at every change. It describes the read-only catalog and the endpoints
 that act for a user.
 
-## Data licensing
+## Data licensing and terms
 
-The licence of the data served by the API is being defined and will be published here before the
-first release, together with the terms of use for API clients.
+- **Catalog facts** (manufacturers, MIDI IDs, devices, types, dates, counters, byte analysis):
+  [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/).
+- **SysEx descriptions**: each one carries its licence in `descriptionLicense`, either `CC-BY-SA-4.0`
+  (written by their author since December 2026) or `LicenseRef-SysexDB-Terms` (older ones: show them
+  with the file, do not republish them apart from SysexDB).
+- **SysEx files**: uploaded by the users as they are; SysexDB grants no licence on them.
+
+Full text: https://www.sysexdb.com/developers/data-license. Using the API means accepting the
+API terms of use: https://www.sysexdb.com/developers/terms (both pages go live with the API).
 
 ## Getting a `client_id`
 

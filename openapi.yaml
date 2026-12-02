@@ -1,7 +1,7 @@
 openapi: '3.1.1'
 info:
   title: SysexDB API
-  description: "Read the SysexDB catalog (manufacturers, devices, public SysEx files) and, with the\nuser's permission, the user's own SysEx files.\n\nEvery request identifies the app: with the `SysexDB-Client-Id` header when there is no\nuser, or with an OAuth 2.0 access token when the app acts for a user. Lists are paginated\nwith `page` (from 1) and `pageSize` (1 to 100, default 50) and report `totalCount`; a page\npast the end is empty. Dates are UTC. Errors use Problem Details (RFC 9457).\n\nData licence: catalog facts are CC0-1.0. SysEx descriptions carry their own licence in\n`descriptionLicense`. SysEx files are distributed as uploaded by their authors, without\na licence."
+  description: "Read the SysexDB catalog (manufacturers, devices, public SysEx files) and, with the\nuser's permission, the user's own SysEx files.\n\nEvery request identifies the app: with the `SysexDB-Client-Id` header when there is no\nuser, or with an OAuth 2.0 access token when the app acts for a user. Lists are paginated\nwith `page` (from 1) and `pageSize` (1 to 100, default 50) and report `totalCount`; a page\npast the end is empty. Dates are UTC. Errors use Problem Details (RFC 9457).\n\nData licence: catalog facts are CC0-1.0. SysEx descriptions carry their own licence in\n`descriptionLicense`. SysEx files are distributed as uploaded by their authors, without\na licence. Details: https://www.sysexdb.com/developers/data-license\n\nUsing the API means accepting the API terms of use: https://www.sysexdb.com/developers/terms"
   contact:
     name: SysexDB
     url: https://www.sysexdb.com/contact
