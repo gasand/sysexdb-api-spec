@@ -1,54 +1,631 @@
-openapi: 3.1.0
+openapi: '3.1.1'
 info:
   title: SysexDB API
-  version: 0.1.0-draft
-  summary: Catalog of MIDI devices and SysEx files, and access to a user's own SysEx files.
-  description: |
-    Draft specification. The API is not live yet and this document may change until the
-    first release. Endpoints are added here as they are specified.
-
-    All responses are JSON with camelCase field names. Lists are paginated with `page`
-    (starting at 1) and `pageSize` (default 50, maximum 100) and report `totalCount`.
-    Dates are UTC, ISO 8601. Errors use Problem Details (RFC 9457).
+  description: "Read the SysexDB catalog (manufacturers, devices, public SysEx files) and, with the\nuser's permission, the user's own SysEx files.\n\nEvery request identifies the app: with the `SysexDB-Client-Id` header when there is no\nuser, or with an OAuth 2.0 access token when the app acts for a user. Lists are paginated\nwith `page` (from 1) and `pageSize` (1 to 100, default 50) and report `totalCount`; a page\npast the end is empty. Dates are UTC. Errors use Problem Details (RFC 9457).\n\nData licence: catalog facts are CC0-1.0. SysEx descriptions carry their own licence in\n`descriptionLicense`. SysEx files are distributed as uploaded by their authors, without\na licence."
   contact:
     name: SysexDB
     url: https://www.sysexdb.com/contact
+  version: 1.0.0
 servers:
-  - url: https://www.sysexdb.com/api/v1
-paths: {}
+  - url: https://www.sysexdb.com
+paths:
+  /api/v1/manufacturers:
+    get:
+      tags:
+        - Catalog
+      summary: 'List manufacturers, sorted by name.'
+      parameters:
+        - name: page
+          in: query
+          description: 'Page number, from 1. A page past the end is empty.'
+          schema:
+            type: integer
+            format: int32
+        - name: pageSize
+          in: query
+          description: 'Items per page, from 1 to 100. Default 50.'
+          schema:
+            type: integer
+            format: int32
+      responses:
+        '401':
+          description: Unauthorized
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '429':
+          description: Too Many Requests
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PageResponseOfManufacturerResponse'
+  '/api/v1/manufacturers/{manufacturerId}':
+    get:
+      tags:
+        - Catalog
+      summary: Get one manufacturer.
+      parameters:
+        - name: manufacturerId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int32
+      responses:
+        '401':
+          description: Unauthorized
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '429':
+          description: Too Many Requests
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ManufacturerResponse'
+  /api/v1/devices:
+    get:
+      tags:
+        - Catalog
+      summary: 'List devices, sorted by manufacturer and name.'
+      parameters:
+        - name: manufacturerId
+          in: query
+          description: Only the devices of this manufacturer.
+          schema:
+            type: integer
+            format: int32
+        - name: q
+          in: query
+          description: 'Text searched in the device name, in the manufacturer name, or in both ("yamaha dx7").'
+          schema:
+            type: string
+        - name: page
+          in: query
+          description: 'Page number, from 1. A page past the end is empty.'
+          schema:
+            type: integer
+            format: int32
+        - name: pageSize
+          in: query
+          description: 'Items per page, from 1 to 100. Default 50.'
+          schema:
+            type: integer
+            format: int32
+      responses:
+        '401':
+          description: Unauthorized
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '429':
+          description: Too Many Requests
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PageResponseOfDeviceResponse'
+  '/api/v1/devices/{deviceId}':
+    get:
+      tags:
+        - Catalog
+      summary: Get one device.
+      description: 'A device merged into another answers 301, with the address of the other device in Location.'
+      parameters:
+        - name: deviceId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int32
+      responses:
+        '401':
+          description: Unauthorized
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '429':
+          description: Too Many Requests
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeviceResponse'
+  '/api/v1/devices/{deviceId}/sysex':
+    get:
+      tags:
+        - Catalog
+      summary: 'List the public SysEx files of a device, oldest first, without their content.'
+      parameters:
+        - name: deviceId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int32
+        - name: page
+          in: query
+          description: 'Page number, from 1. A page past the end is empty.'
+          schema:
+            type: integer
+            format: int32
+        - name: pageSize
+          in: query
+          description: 'Items per page, from 1 to 100. Default 50.'
+          schema:
+            type: integer
+            format: int32
+      responses:
+        '401':
+          description: Unauthorized
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '429':
+          description: Too Many Requests
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PageResponseOfSysexMessageResponse'
+  '/api/v1/sysex/{sysexId}':
+    get:
+      tags:
+        - Catalog
+      summary: Get one public SysEx file with the analysis of its bytes.
+      parameters:
+        - name: sysexId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int32
+      responses:
+        '401':
+          description: Unauthorized
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '429':
+          description: Too Many Requests
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SysexMessageDetailsResponse'
+  /api/v1/sysex-types:
+    get:
+      tags:
+        - Catalog
+      summary: List the SysEx message types.
+      responses:
+        '401':
+          description: Unauthorized
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '429':
+          description: Too Many Requests
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/SysexTypeResponse'
 components:
   schemas:
-    Problem:
+    DeviceReference:
+      required:
+        - id
+        - name
+        - manufacturer
       type: object
-      description: Error response, RFC 9457 (application/problem+json).
+      properties:
+        id:
+          type: integer
+          format: int32
+        name:
+          type: string
+        manufacturer:
+          type: string
+    DeviceResponse:
+      required:
+        - id
+        - name
+        - manufacturer
+        - type
+        - family
+        - year
+        - url
+        - publicSysexCount
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int32
+        name:
+          type: string
+        manufacturer:
+          $ref: '#/components/schemas/ManufacturerReference'
+        type:
+          type:
+            - 'null'
+            - string
+        family:
+          oneOf:
+            - type: 'null'
+            - $ref: '#/components/schemas/FamilyReference'
+        year:
+          type:
+            - 'null'
+            - integer
+          description: 'Release year, only where it has been verified.'
+          format: int32
+        url:
+          type: string
+          description: Page of the device on sysexdb.com.
+        publicSysexCount:
+          type: integer
+          format: int32
+    FamilyReference:
+      required:
+        - id
+        - name
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int32
+        name:
+          type: string
+    ManufacturerReference:
+      required:
+        - id
+        - name
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int32
+        name:
+          type: string
+    ManufacturerResponse:
+      required:
+        - id
+        - name
+        - country
+        - midiManufacturerId
+        - url
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int32
+        name:
+          type: string
+        country:
+          type:
+            - 'null'
+            - string
+        midiManufacturerId:
+          type:
+            - 'null'
+            - string
+          description: 'MIDI Manufacturer ID, hexadecimal bytes separated by spaces: 43 or 00 20 29.'
+        url:
+          type:
+            - 'null'
+            - string
+          description: Page of the manufacturer on sysexdb.com.
+    PageResponseOfDeviceResponse:
+      required:
+        - items
+        - page
+        - pageSize
+        - totalCount
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/DeviceResponse'
+        page:
+          type: integer
+          format: int32
+        pageSize:
+          type: integer
+          format: int32
+        totalCount:
+          type: integer
+          description: 'Number of items in the whole list, across all pages.'
+          format: int32
+    PageResponseOfManufacturerResponse:
+      required:
+        - items
+        - page
+        - pageSize
+        - totalCount
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/ManufacturerResponse'
+        page:
+          type: integer
+          format: int32
+        pageSize:
+          type: integer
+          format: int32
+        totalCount:
+          type: integer
+          description: 'Number of items in the whole list, across all pages.'
+          format: int32
+    PageResponseOfSysexMessageResponse:
+      required:
+        - items
+        - page
+        - pageSize
+        - totalCount
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/SysexMessageResponse'
+        page:
+          type: integer
+          format: int32
+        pageSize:
+          type: integer
+          format: int32
+        totalCount:
+          type: integer
+          description: 'Number of items in the whole list, across all pages.'
+          format: int32
+    ProblemDetails:
+      type: object
       properties:
         type:
-          type: string
-          format: uri-reference
+          type:
+            - 'null'
+            - string
         title:
-          type: string
+          type:
+            - 'null'
+            - string
         status:
-          type: integer
+          type:
+            - 'null'
+            - integer
+          format: int32
         detail:
-          type: string
+          type:
+            - 'null'
+            - string
         instance:
+          type:
+            - 'null'
+            - string
+    SysexAnalysisResponse:
+      required:
+        - manufacturerId
+        - modelId
+        - messageCount
+        - checksum
+        - problems
+        - sha256
+      type: object
+      properties:
+        manufacturerId:
           type: string
-          format: uri-reference
+          description: 'Manufacturer ID of the first message, hexadecimal bytes separated by spaces ("43", "00 20 29"). Empty when the file has no messages.'
+        modelId:
+          type:
+            - 'null'
+            - string
+          description: 'Model ID of the first message, only for manufacturers whose layout is known (Roland, Korg).'
+        messageCount:
+          type: integer
+          description: Number of F0...F7 messages in the file.
+          format: int32
+        checksum:
+          type: string
+          description: 'valid, invalid, or notChecked when the format has no checksum or an unknown rule.'
+        problems:
+          type: array
+          items:
+            type: string
+          description: 'Problems found: empty, doesNotStartWithStartOfExclusive, messageWithoutEnd, statusByteInsideMessage, bytesOutsideMessages, checksumMismatch.'
+        sha256:
+          type: string
+          description: 'SHA-256 of the downloaded file, hexadecimal: two files with the same value are identical.'
+    SysexMessageDetailsResponse:
+      required:
+        - id
+        - url
+        - device
+        - type
+        - description
+        - descriptionLicense
+        - uploadedOn
+        - uploadedBy
+        - status
+        - downloadCount
+        - isPrivate
+        - sizeInBytes
+        - analysis
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int32
+        url:
+          type: string
+        device:
+          $ref: '#/components/schemas/DeviceReference'
+        type:
+          oneOf:
+            - type: 'null'
+            - $ref: '#/components/schemas/SysexTypeResponse'
+        description:
+          type:
+            - 'null'
+            - string
+        descriptionLicense:
+          type:
+            - 'null'
+            - string
+          description: 'Licence of the description, as an SPDX identifier: CC-BY-SA-4.0, or LicenseRef-SysexDB-Terms for descriptions written before the licence was introduced. Null without a description.'
+        uploadedOn:
+          type:
+            - 'null'
+            - string
+          format: date-time
+        uploadedBy:
+          oneOf:
+            - type: 'null'
+            - $ref: '#/components/schemas/UserReference'
+        status:
+          type: string
+          description: 'uploaded, confirmedWorking or reportedNotWorking.'
+        downloadCount:
+          type: integer
+          format: int32
+        isPrivate:
+          type: boolean
+        sizeInBytes:
+          type: integer
+          description: Size of the file you download.
+          format: int32
+        analysis:
+          $ref: '#/components/schemas/SysexAnalysisResponse'
+    SysexMessageResponse:
+      required:
+        - id
+        - url
+        - device
+        - type
+        - description
+        - descriptionLicense
+        - uploadedOn
+        - uploadedBy
+        - status
+        - downloadCount
+        - isPrivate
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int32
+        url:
+          type: string
+        device:
+          $ref: '#/components/schemas/DeviceReference'
+        type:
+          oneOf:
+            - type: 'null'
+            - $ref: '#/components/schemas/SysexTypeResponse'
+        description:
+          type:
+            - 'null'
+            - string
+        descriptionLicense:
+          type:
+            - 'null'
+            - string
+          description: 'Licence of the description, as an SPDX identifier: CC-BY-SA-4.0, or LicenseRef-SysexDB-Terms for descriptions written before the licence was introduced. Null without a description.'
+        uploadedOn:
+          type:
+            - 'null'
+            - string
+          format: date-time
+        uploadedBy:
+          oneOf:
+            - type: 'null'
+            - $ref: '#/components/schemas/UserReference'
+        status:
+          type: string
+          description: 'uploaded, confirmedWorking or reportedNotWorking.'
+        downloadCount:
+          type: integer
+          format: int32
+        isPrivate:
+          type: boolean
+          description: Only your own files can be private; catalog files are always public.
+    SysexTypeResponse:
+      required:
+        - id
+        - name
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int32
+        name:
+          type: string
+    UserReference:
+      required:
+        - userName
+        - url
+      type: object
+      properties:
+        userName:
+          type: string
+        url:
+          type: string
   securitySchemes:
-    sysexdbOAuth:
-      type: oauth2
-      description: |
-        OAuth 2.0 for public clients (no client secret). The main flow is the device
-        authorization grant (RFC 8628): POST https://www.sysexdb.com/connect/device, then poll
-        https://www.sysexdb.com/connect/token while the user approves at
-        https://www.sysexdb.com/activate. OpenAPI 3.1 cannot describe the device flow, so only
-        authorization code with PKCE (loopback redirect, RFC 8252) is listed below.
-      flows:
-        authorizationCode:
-          authorizationUrl: https://www.sysexdb.com/connect/authorize
-          tokenUrl: https://www.sysexdb.com/connect/token
-          refreshUrl: https://www.sysexdb.com/connect/token
-          scopes:
-            profile: Read your user name and profile address.
-            sysex.read: Read and download your SysEx files, including private ones.
-            sysex.write: Upload, edit, publish and delete your SysEx files.
+    clientId:
+      type: apiKey
+      description: The client ID the SysexDB staff assigned to your app. Needed on every call without an access token.
+      name: SysexDB-Client-Id
+      in: header
+security:
+  - clientId: [ ]
+tags:
+  - name: Catalog

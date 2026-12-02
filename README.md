@@ -31,7 +31,7 @@ catalog and, with the user's permission, work with that user's SysEx files.
   changes in an incompatible way: fields can be added, not removed or redefined.
 - **Same rules as the website**: the API exposes what a user can do on sysexdb.com, nothing more.
 - **Errors** as Problem Details ([RFC 9457](https://www.rfc-editor.org/rfc/rfc9457)).
-- **Every app is registered**: catalog calls carry a `client_id` assigned by the SysexDB staff.
+- **Every app is registered**: calls without a user carry the `client_id` assigned by the SysexDB staff in the `SysexDB-Client-Id` header.
 
 ## Authentication
 
@@ -61,9 +61,9 @@ website requires a login.
 
 ## The specification
 
-[`openapi.yaml`](openapi.yaml) is the OpenAPI description of the API. Today it contains only the
-general information; endpoints are added as they are specified. Once the API is live, the file is
-generated from the server code and copied here at every change.
+[`openapi.yaml`](openapi.yaml) is the OpenAPI description of the API. It is generated from the
+server code and copied here at every change; the read-only catalog is described, the endpoints that
+act for a user are being added.
 
 ## Data licensing
 
