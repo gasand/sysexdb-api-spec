@@ -1,0 +1,54 @@
+openapi: 3.1.0
+info:
+  title: SysexDB API
+  version: 0.1.0-draft
+  summary: Catalog of MIDI devices and SysEx files, and access to a user's own SysEx files.
+  description: |
+    Draft specification. The API is not live yet and this document may change until the
+    first release. Endpoints are added here as they are specified.
+
+    All responses are JSON with camelCase field names. Lists are paginated with `page`
+    (starting at 1) and `pageSize` (default 50, maximum 100) and report `totalCount`.
+    Dates are UTC, ISO 8601. Errors use Problem Details (RFC 9457).
+  contact:
+    name: SysexDB
+    url: https://www.sysexdb.com/contact
+servers:
+  - url: https://www.sysexdb.com/api/v1
+paths: {}
+components:
+  schemas:
+    Problem:
+      type: object
+      description: Error response, RFC 9457 (application/problem+json).
+      properties:
+        type:
+          type: string
+          format: uri-reference
+        title:
+          type: string
+        status:
+          type: integer
+        detail:
+          type: string
+        instance:
+          type: string
+          format: uri-reference
+  securitySchemes:
+    sysexdbOAuth:
+      type: oauth2
+      description: |
+        OAuth 2.0 for public clients (no client secret). The main flow is the device
+        authorization grant (RFC 8628): POST https://www.sysexdb.com/connect/device, then poll
+        https://www.sysexdb.com/connect/token while the user approves at
+        https://www.sysexdb.com/activate. OpenAPI 3.1 cannot describe the device flow, so only
+        authorization code with PKCE (loopback redirect, RFC 8252) is listed below.
+      flows:
+        authorizationCode:
+          authorizationUrl: https://www.sysexdb.com/connect/authorize
+          tokenUrl: https://www.sysexdb.com/connect/token
+          refreshUrl: https://www.sysexdb.com/connect/token
+          scopes:
+            profile: Read your user name and profile address.
+            sysex.read: Read and download your SysEx files, including private ones.
+            sysex.write: Upload, edit, publish and delete your SysEx files.

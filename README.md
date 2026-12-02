@@ -1,0 +1,80 @@
+# SysexDB API specification
+
+This repository holds the public specification of the [SysexDB.com](https://www.sysexdb.com) API:
+an HTTP API for MIDI software (librarians, editors, MIDI monitors) that wants to read the SysexDB
+catalog and, with the user's permission, work with that user's SysEx files.
+
+> **Status: draft.** The API is not live yet. Everything described here may still change until the
+> first release. The SysexDB website code is not in this repository; only the specification is.
+
+## What the API will offer
+
+**First release**
+
+- **Catalog, read-only**: manufacturers (with their MIDI Manufacturer ID), devices, public SysEx
+  files with their metadata and a byte-level analysis (Manufacturer ID, Model ID, number of
+  messages, checksum).
+- **Acting on behalf of a user** (OAuth 2.0): the user's profile, the list of their SysEx files
+  (public and private), their private storage usage, and downloading SysEx files.
+
+**Later**
+
+- Uploading, editing, publishing and deleting SysEx files from an app.
+- Recognising an instrument from its Identity Reply (`F0 7E <channel> 06 02 ... F7`).
+- Standard MIDI Files (`.mid`) stored as uploaded.
+- Message templates for editors.
+
+## Design principles
+
+- **REST and JSON**, `camelCase` field names, dates in UTC (ISO 8601).
+- **Stable addresses**: everything lives under `/api/v1/`. Once published, a `v1` endpoint never
+  changes in an incompatible way: fields can be added, not removed or redefined.
+- **Same rules as the website**: the API exposes what a user can do on sysexdb.com, nothing more.
+- **Errors** as Problem Details ([RFC 9457](https://www.rfc-editor.org/rfc/rfc9457)).
+- **Every app is registered**: catalog calls carry a `client_id` assigned by the SysexDB staff.
+
+## Authentication
+
+SysexDB uses OAuth 2.0 for public clients: desktop and command-line apps, often open source, that
+cannot keep a secret.
+
+- **Device authorization grant** ([RFC 8628](https://www.rfc-editor.org/rfc/rfc8628)), the main
+  flow: the app shows a short code, the user opens `https://www.sysexdb.com/activate`, logs in and
+  approves.
+- **Authorization code with PKCE** and a loopback redirect
+  ([RFC 8252](https://www.rfc-editor.org/rfc/rfc8252)), for apps that prefer to open the browser
+  and receive the answer directly.
+
+Apps never ask for the user's SysexDB password.
+
+Planned scopes:
+
+| Scope | Allows |
+|---|---|
+| *(none)* | reading the public catalog |
+| `profile` | user name and profile address |
+| `sysex.read` | listing and downloading the user's own SysEx files, including private ones; downloading public ones |
+| `sysex.write` | uploading, editing, publishing and deleting the user's SysEx files (later release) |
+
+Downloading the bytes of a SysEx file always requires a user token with `sysex.read`, just as the
+website requires a login.
+
+## The specification
+
+[`openapi.yaml`](openapi.yaml) is the OpenAPI description of the API. Today it contains only the
+general information; endpoints are added as they are specified. Once the API is live, the file is
+generated from the server code and copied here at every change.
+
+## Data licensing
+
+The licence of the data served by the API is being defined and will be published here before the
+first release, together with the terms of use for API clients.
+
+## Getting a `client_id`
+
+Registration is not open yet. When the API is live, developers will ask for a `client_id` through
+the [contact form](https://www.sysexdb.com/contact) on the website.
+
+## Feedback
+
+Issues and pull requests on this specification are welcome.
