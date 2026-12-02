@@ -47,7 +47,19 @@ cannot keep a secret.
 
 Apps never ask for the user's SysexDB password.
 
-Planned scopes:
+| Endpoint | Use |
+|---|---|
+| `POST /connect/device` | device flow: get a `device_code` and a `user_code` |
+| `https://www.sysexdb.com/activate` | the page where the user types the code and approves |
+| `GET /connect/authorize` | authorization code flow: the consent page (PKCE with `S256` required) |
+| `POST /connect/token` | exchange a device code, an authorization code or a refresh token for tokens |
+| `POST /connect/revoke` | revoke a token, for example when the user logs out of the app |
+
+Access tokens last one hour. A refresh token is always issued, even without the `offline_access`
+scope: it lasts 90 days and changes at every use. Users see and disconnect their apps on the
+"Connected apps" page of their account; changing the password disconnects all apps.
+
+Scopes:
 
 | Scope | Allows |
 |---|---|
@@ -62,8 +74,8 @@ website requires a login.
 ## The specification
 
 [`openapi.yaml`](openapi.yaml) is the OpenAPI description of the API. It is generated from the
-server code and copied here at every change; the read-only catalog is described, the endpoints that
-act for a user are being added.
+server code and copied here at every change. It describes the read-only catalog and the endpoints
+that act for a user.
 
 ## Data licensing
 

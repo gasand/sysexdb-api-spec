@@ -204,7 +204,8 @@ paths:
     get:
       tags:
         - Catalog
-      summary: Get one public SysEx file with the analysis of its bytes.
+      summary: Get one SysEx file with the analysis of its bytes.
+      description: 'A public file; with an access token with the sysex.read permission, also a private file of the user.'
       parameters:
         - name: sysexId
           in: path
@@ -257,6 +258,159 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/SysexTypeResponse'
+  /api/v1/me:
+    get:
+      tags:
+        - User
+      summary: Get the user the app is acting for.
+      responses:
+        '401':
+          description: Unauthorized
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '429':
+          description: Too Many Requests
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserProfileResponse'
+        '403':
+          description: Forbidden
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+      security:
+        - oauth2:
+            - profile
+  /api/v1/me/sysex:
+    get:
+      tags:
+        - User
+      summary: 'List the user''s SysEx files, public and private, oldest first, without their content.'
+      parameters:
+        - name: page
+          in: query
+          description: 'Page number, from 1. A page past the end is empty.'
+          schema:
+            type: integer
+            format: int32
+        - name: pageSize
+          in: query
+          description: 'Items per page, from 1 to 100. Default 50.'
+          schema:
+            type: integer
+            format: int32
+      responses:
+        '401':
+          description: Unauthorized
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '429':
+          description: Too Many Requests
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PageResponseOfSysexMessageResponse'
+        '403':
+          description: Forbidden
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+      security:
+        - oauth2:
+            - sysex.read
+  /api/v1/me/storage:
+    get:
+      tags:
+        - User
+      summary: Get how much of the user's private storage is used.
+      responses:
+        '401':
+          description: Unauthorized
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '429':
+          description: Too Many Requests
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PrivateStorageResponse'
+        '403':
+          description: Forbidden
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+      security:
+        - oauth2:
+            - sysex.read
+  '/api/v1/sysex/{sysexId}/content':
+    get:
+      tags:
+        - User
+      summary: 'Download the bytes of a SysEx file: a public one, or a private one of the user.'
+      description: 'Counts as a download on the site, with the same limits: past them the answer is 429.'
+      parameters:
+        - name: sysexId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int32
+      responses:
+        '401':
+          description: Unauthorized
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '429':
+          description: Too Many Requests
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '200':
+          description: OK
+          content:
+            application/octet-stream:
+              schema:
+                $ref: '#/components/schemas/Stream'
+        '403':
+          description: Forbidden
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+      security:
+        - oauth2:
+            - sysex.read
 components:
   schemas:
     DeviceReference:
@@ -428,6 +582,30 @@ components:
           type: integer
           description: 'Number of items in the whole list, across all pages.'
           format: int32
+    PrivateStorageResponse:
+      required:
+        - fileCount
+        - maxFileCount
+        - totalSizeInBytes
+        - maxTotalSizeInBytes
+      type: object
+      properties:
+        fileCount:
+          type: integer
+          description: Private SysEx files the user has now.
+          format: int32
+        maxFileCount:
+          type: integer
+          description: Most private files a user can have.
+          format: int32
+        totalSizeInBytes:
+          type: integer
+          description: 'Total size of the private files, in bytes.'
+          format: int64
+        maxTotalSizeInBytes:
+          type: integer
+          description: Most bytes of private files a user can have.
+          format: int64
     ProblemDetails:
       type: object
       properties:
@@ -452,6 +630,9 @@ components:
           type:
             - 'null'
             - string
+    Stream:
+      type: string
+      format: binary
     SysexAnalysisResponse:
       required:
         - manufacturerId
@@ -609,6 +790,20 @@ components:
           format: int32
         name:
           type: string
+    UserProfileResponse:
+      required:
+        - id
+        - userName
+        - url
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int32
+        userName:
+          type: string
+        url:
+          type: string
     UserReference:
       required:
         - userName
@@ -625,7 +820,19 @@ components:
       description: The client ID the SysexDB staff assigned to your app. Needed on every call without an access token.
       name: SysexDB-Client-Id
       in: header
+    oauth2:
+      type: oauth2
+      description: "OAuth 2.0 for public clients, without a client secret. Desktop and command-line apps\nshould use the device authorization grant (RFC 8628): POST /connect/device with\n`client_id` and `scope`, show the user the `user_code` and the address\nhttps://www.sysexdb.com/activate, then poll POST /connect/token. Apps that open the\nbrowser can use the authorization code flow with PKCE (S256) and a loopback redirect\nURI registered with the app. Access tokens last one hour. A refresh token is always\nissued, even without the `offline_access` scope: it lasts 90 days and changes at every\nuse. Revoke tokens with POST /connect/revoke."
+      flows:
+        authorizationCode:
+          authorizationUrl: https://www.sysexdb.com/connect/authorize
+          tokenUrl: https://www.sysexdb.com/connect/token
+          refreshUrl: https://www.sysexdb.com/connect/token
+          scopes:
+            profile: See your user name and profile page
+            sysex.read: 'List and download your SysEx files, including private ones'
 security:
   - clientId: [ ]
 tags:
   - name: Catalog
+  - name: User
