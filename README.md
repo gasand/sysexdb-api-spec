@@ -98,6 +98,7 @@ the catalog, lists and downloads SysEx files, and sends them to a MIDI port. Its
 public under the MIT license, so you can read how each call is made or copy the parts you need:
 the OAuth device flow, token refresh and revocation, and the API calls are in two folders that
 do not depend on the user interface.
+
 ## Data licensing and terms
 
 - **Catalog facts** (manufacturers, MIDI IDs, devices, types, dates, counters, byte analysis):
