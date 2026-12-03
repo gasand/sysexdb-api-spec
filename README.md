@@ -4,10 +4,11 @@ This repository holds the public specification of the [SysexDB.com](https://www.
 an HTTP API for MIDI software (librarians, editors, MIDI monitors) that wants to read the SysexDB
 catalog and, with the user's permission, work with that user's SysEx files.
 
-> **Status: draft.** The API is not live yet. Everything described here may still change until the
-> first release. The SysexDB website code is not in this repository; only the specification is.
+> **Status: live.** The API is in production at `https://www.sysexdb.com/api/v1`. The first three
+> releases described below are available; what is listed under "Later" is planned. The SysexDB
+> website code is not in this repository; only the specification is.
 
-## What the API will offer
+## What the API offers
 
 **First release**
 
@@ -109,12 +110,22 @@ do not depend on the user interface.
 - **SysEx files**: uploaded by the users as they are; SysexDB grants no licence on them.
 
 Full text: https://www.sysexdb.com/developers/data-license. Using the API means accepting the
-API terms of use: https://www.sysexdb.com/developers/terms (both pages go live with the API).
+API terms of use: https://www.sysexdb.com/developers/terms.
 
 ## Getting a `client_id`
 
-Registration is not open yet. When the API is live, developers will ask for a `client_id` through
-the [contact form](https://www.sysexdb.com/contact) on the website.
+Every app needs its own `client_id`, assigned by the SysexDB staff. To ask for one, write to us
+through the [contact form](https://www.sysexdb.com/contact) on the website or by email at
+[info@sysexdb.com](mailto:info@sysexdb.com). In the request, state clearly:
+
+- **the name of your program**;
+- **a link where we can see it**: its website, its source repository or its download page;
+- in a few words, what it will do with the API.
+
+A `client_id` is not issued to unknown projects or to requests without a specific project: we need
+to be able to see what the program is before registering it.
+
+To try the API before asking, look at the [example client](#example-client-with-source-code).
 
 ## Feedback
 
