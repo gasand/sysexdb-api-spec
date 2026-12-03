@@ -24,10 +24,17 @@ catalog and, with the user's permission, work with that user's SysEx files.
   that the private storage is not a backup, a public file cannot go back to private, and an app
   changes only the files of its user. The SysexDB staff sees which app uploaded each file.
 
+**Third release**
+
+- **Standard MIDI Files** (`.mid`), stored and downloaded exactly as uploaded. A MIDI file may
+  contain only SysEx messages and meta events (track names, tempo): files with notes or other
+  MIDI events are refused. Every SysEx file has a `fileFormat` (`syx` or `mid`); the analysis
+  covers the SysEx messages of the file, and `GET /sysex/{sysexId}/content?format=syx` downloads
+  only those, one after the other.
+
 **Later**
 
 - Recognising an instrument from its Identity Reply (`F0 7E <channel> 06 02 ... F7`).
-- Standard MIDI Files (`.mid`) stored as uploaded.
 - Message templates for editors.
 
 ## Design principles

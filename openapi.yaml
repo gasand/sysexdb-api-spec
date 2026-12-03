@@ -473,7 +473,7 @@ paths:
       tags:
         - User
       summary: 'Download the bytes of a SysEx file: a public one, or a private one of the user.'
-      description: 'Counts as a download on the site, with the same limits: past them the answer is 429.'
+      description: 'Counts as a download on the site, with the same limits: past them the answer is 429. format=original (the default) gives the file as uploaded, .syx or .mid; format=syx gives only the SysEx messages, one after the other, also for a MIDI file.'
       parameters:
         - name: sysexId
           in: path
@@ -481,6 +481,11 @@ paths:
           schema:
             type: integer
             format: int32
+        - name: format
+          in: query
+          description: original (default) or syx.
+          schema:
+            type: string
       responses:
         '401':
           description: Unauthorized
@@ -514,7 +519,7 @@ paths:
       tags:
         - User
       summary: 'Upload a SysEx file for the user, public or private.'
-      description: 'Fields: deviceId; typeId, from GET /sysex-types; description, required; visibility, public or private; privateStorageTermsAccepted, which must be true for a private file (the user has read that the private storage is not a backup and keeps their own copy); file, the .syx file, at most 4 MB. A public file is announced to the users who follow the device, as on the website. The answer has the analysis of the bytes, so the app can check that the Manufacturer ID matches the device.'
+      description: 'Fields: deviceId; typeId, from GET /sysex-types; description, required; visibility, public or private; privateStorageTermsAccepted, which must be true for a private file (the user has read that the private storage is not a backup and keeps their own copy); file, a .syx file, or a .mid (Standard MIDI File) with only SysEx and meta events, at most 4 MB. A MIDI file is kept as uploaded. A public file is announced to the users who follow the device, as on the website. The answer has the analysis of the bytes, so the app can check that the Manufacturer ID matches the device.'
       requestBody:
         content:
           multipart/form-data:
@@ -918,6 +923,7 @@ components:
         - status
         - downloadCount
         - isPrivate
+        - fileFormat
         - sizeInBytes
         - analysis
       type: object
@@ -959,6 +965,9 @@ components:
           format: int32
         isPrivate:
           type: boolean
+        fileFormat:
+          type: string
+          description: 'syx, or mid for a Standard MIDI File, kept and downloaded exactly as uploaded. The analysis covers its SysEx messages; GET /sysex/{sysexId}/content?format=syx gives only those.'
         sizeInBytes:
           type: integer
           description: Size of the file you download.
@@ -978,6 +987,7 @@ components:
         - status
         - downloadCount
         - isPrivate
+        - fileFormat
       type: object
       properties:
         id:
@@ -1018,6 +1028,9 @@ components:
         isPrivate:
           type: boolean
           description: Only your own files can be private; catalog files are always public.
+        fileFormat:
+          type: string
+          description: 'syx, or mid for a Standard MIDI File, kept and downloaded exactly as uploaded. The analysis covers its SysEx messages; GET /sysex/{sysexId}/content?format=syx gives only those.'
     SysexTypeResponse:
       required:
         - id
