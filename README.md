@@ -90,6 +90,14 @@ website requires a login.
 server code and copied here at every change. It describes the read-only catalog and the endpoints
 that act for a user.
 
+## Example client, with source code
+
+[SyxLibEd.Next](https://github.com/gasand/syxlibed-next) is a small Windows program (C#, .NET)
+that uses this API exactly as any external app would: it signs in with the device flow, searches
+the catalog, lists and downloads SysEx files, and sends them to a MIDI port. Its source code is
+public under the MIT license, so you can read how each call is made or copy the parts you need:
+the OAuth device flow, token refresh and revocation, and the API calls are in two folders that
+do not depend on the user interface.
 ## Data licensing and terms
 
 - **Catalog facts** (manufacturers, MIDI IDs, devices, types, dates, counters, byte analysis):
