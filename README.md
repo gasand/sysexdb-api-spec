@@ -17,9 +17,15 @@ catalog and, with the user's permission, work with that user's SysEx files.
 - **Acting on behalf of a user** (OAuth 2.0): the user's profile, the list of their SysEx files
   (public and private), their private storage usage, and downloading SysEx files.
 
+**Second release**
+
+- **Uploading, editing, publishing and deleting** the user's SysEx files from an app, with the
+  same rules as the website: a description is required, a private file needs the user to confirm
+  that the private storage is not a backup, a public file cannot go back to private, and an app
+  changes only the files of its user. The SysexDB staff sees which app uploaded each file.
+
 **Later**
 
-- Uploading, editing, publishing and deleting SysEx files from an app.
 - Recognising an instrument from its Identity Reply (`F0 7E <channel> 06 02 ... F7`).
 - Standard MIDI Files (`.mid`) stored as uploaded.
 - Message templates for editors.
@@ -66,7 +72,7 @@ Scopes:
 | *(none)* | reading the public catalog |
 | `profile` | user name and profile address |
 | `sysex.read` | listing and downloading the user's own SysEx files, including private ones; downloading public ones |
-| `sysex.write` | uploading, editing, publishing and deleting the user's SysEx files (later release) |
+| `sysex.write` | uploading SysEx files for the user, public or private, and editing, publishing or deleting the ones they uploaded |
 
 Downloading the bytes of a SysEx file always requires a user token with `sysex.read`, just as the
 website requires a login.
