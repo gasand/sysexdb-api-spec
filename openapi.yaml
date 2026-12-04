@@ -519,7 +519,7 @@ paths:
       tags:
         - User
       summary: 'Upload a SysEx file for the user, public or private.'
-      description: 'Fields: deviceId; typeId, from GET /sysex-types; description, required; visibility, public or private; privateStorageTermsAccepted, which must be true for a private file (the user has read that the private storage is not a backup and keeps their own copy); file, a .syx file, or a .mid (Standard MIDI File) with only SysEx and meta events, at most 4 MB. A MIDI file is kept as uploaded. A public file is announced to the users who follow the device, as on the website. The answer has the analysis of the bytes, so the app can check that the Manufacturer ID matches the device.'
+      description: 'Fields: deviceId; typeId, from GET /sysex-types; description, required; visibility, public or private; privateStorageTermsAccepted, which must be true for a private file (the user has read that the private storage is not a backup and keeps their own copy); file, a .syx file, or a .mid (Standard MIDI File) with only SysEx and meta events, at most 4 MB. A MIDI file is kept as uploaded. A public file is announced to the users who follow the device, as on the website. The answer has the analysis of the bytes, so the app can check that the Manufacturer ID matches the device. If the SysEx are for another manufacturer than the device''s (or, for Roland and Korg, another model), the upload is refused with a message that names them, unless otherManufacturerConfirmed is true: legitimate cases exist, such as the Logic Control by emagic, whose firmware uses the Mackie ID. Ask the user, and send it only if they confirm that the file is meant for the device: the SysexDB staff is told, and the device accepts that manufacturer from then on.'
       requestBody:
         content:
           multipart/form-data:
@@ -553,6 +553,10 @@ paths:
                 - type: object
                   properties:
                     privateStorageTermsAccepted:
+                      type: boolean
+                - type: object
+                  properties:
+                    otherManufacturerConfirmed:
                       type: boolean
                 - type: object
                   properties:
